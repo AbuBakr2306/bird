@@ -1,0 +1,50 @@
+/* style.css */
+/* Minimal vanilla CSS to support Tailwind. Focuses on dynamic theme backgrounds and specific scrollbar styling */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overscroll-behavior-y: none;
+    touch-action: none;
+}
+
+/* --- Dynamic Themes --- */
+/* Applied to #game-container by main.js */
+.theme-day {
+    background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.theme-sunset {
+    background: linear-gradient(180deg, #ff7e5f 0%, #feb47b 100%);
+}
+
+.theme-night {
+    background: linear-gradient(180deg, #141e30 0%, #243b55 100%);
+}
+
+.theme-space {
+    background: radial-gradient(circle at center, #2e003e 0%, #000000 100%);
+}
+
+/* Custom Scrollbar for Skins Grid */
+.styled-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.styled-scrollbar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+}
+
+.styled-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+.styled-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
+}

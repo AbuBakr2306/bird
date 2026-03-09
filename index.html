@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Modular Flappy Bird Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-gray-900 flex justify-center items-center h-screen overflow-hidden antialiased select-none">
+    <div id="game-container"
+        class="relative w-full h-full sm:max-w-md sm:h-[800px] sm:max-h-[90vh] sm:rounded-xl shadow-2xl overflow-hidden sm:border sm:border-white/10 mx-auto bg-black">
+        <!-- Background graphics handles sky -->
+        <canvas id="game-canvas" width="400" height="600" class="block w-full h-full"></canvas>
+
+        <!-- UI Overlay Layer -->
+        <div id="ui-layer" class="absolute inset-0 pointer-events-none">
+
+            <!-- Main Menu Screen (Tap to Start Overlay) -->
+            <div id="menu-screen"
+                class="ui-screen absolute inset-0 flex flex-col items-center justify-between p-6 pointer-events-auto transition-all duration-300 transform scale-100 opacity-100 z-10" style="background: transparent;">
+
+                <!-- Top UI for Menu -->
+                <div class="w-full flex justify-between items-start pointer-events-none">
+                    <button id="btn-settings" class="pointer-events-auto bg-black/40 hover:bg-black/60 p-3 rounded-full backdrop-blur-sm border border-white/20 transition-all transform hover:scale-105 active:scale-95 shadow-lg">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </button>
+
+                    <div id="menu-highscore" class="hidden text-xs font-bold text-yellow-400 bg-black/50 px-4 py-2 rounded-full border border-yellow-400/30 tracking-widest drop-shadow-md">BEST: 0</div>
+                </div>
+
+                <!-- Center: Tap to start text -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-16">
+                    <h1 class="text-6xl font-black text-white text-center mb-16 tracking-tighter drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)]">
+                        FLY<br><span class="text-blue-500">GRAVITY</span>
+                    </h1>
+                    <div class="text-white text-2xl font-black tracking-widest animate-[pulse_1.5s_ease-in-out_infinite] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                        TAP TO PLAY
+                    </div>
+                </div>
+
+                <!-- Bottom UI for Menu -->
+                <div class="w-full flex justify-between items-end z-10 pb-4 pointer-events-none">
+                    <button id="btn-leaderboard" class="pointer-events-auto flex flex-col items-center gap-1 group transition-transform transform active:scale-95">
+                        <div class="bg-yellow-500 p-3 rounded-2xl border-b-4 border-yellow-700 shadow-xl group-hover:bg-yellow-400 text-3xl">🏆</div>
+                        <span class="text-[12px] font-black text-white tracking-widest drop-shadow-md uppercase">Ranks</span>
+                    </button>
+                    
+                    <button id="btn-skins" class="pointer-events-auto flex flex-col items-center gap-1 group transition-transform transform active:scale-95">
+                        <div class="bg-blue-500 p-3 rounded-2xl border-b-4 border-blue-700 shadow-xl group-hover:bg-blue-400 text-3xl">👕</div>
+                        <span class="text-[12px] font-black text-white tracking-widest drop-shadow-md uppercase">Skins</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- In-Game HUD -->
+            <div id="hud-screen" class="ui-screen hidden absolute inset-0 transition-opacity duration-300 pointer-events-none z-10 w-full">
+                <!-- Top Left: Pause -->
+                <button id="btn-hud-pause" class="absolute top-5 left-5 pointer-events-auto bg-black/40 hover:bg-black/60 w-12 h-12 flex items-center justify-center rounded-full backdrop-blur-sm border border-white/20 transition-all transform hover:scale-105 active:scale-95 shadow-lg">
+                    <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+
+                <!-- Top Center: Multiplier -->
+                <div class="absolute top-6 left-1/2 transform -translate-x-1/2 flex flex-col items-center drop-shadow-md">
+                    <div id="hud-multiplier" class="hidden bg-gradient-to-b from-purple-500 to-purple-700 text-white text-2xl font-black px-5 py-1 rounded-full border border-white/50 backdrop-blur-sm tracking-widest shadow-[0_0_20px_rgba(147,51,234,0.7)] transform scale-100 transition-transform">
+                        x2
+                    </div>
+                </div>
+
+                <!-- Top Right: Score and Coins Stacked -->
+                <div class="absolute top-5 right-5 flex flex-col items-end gap-2 drop-shadow-md z-20">
+                    <div id="hud-score" class="text-5xl font-black text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)] leading-none text-right">0</div>
+                    <div class="flex items-center justify-end gap-2 bg-black/50 rounded-full pr-3 pl-1 py-1 border border-yellow-400/30 backdrop-blur-sm">
+                        <div class="w-6 h-6 rounded-full bg-yellow-400 flex items-center justify-center font-black text-yellow-900 border-2 border-white/50 text-[10px] shadow-sm">C</div>
+                        <div id="hud-coins" class="text-base font-bold text-white leading-none tracking-wider">0</div>
+                    </div>
+                </div>
+
+                <!-- Side Panel: Active Powerups -->
+                <div id="hud-powerups" class="absolute top-32 right-5 flex flex-col items-end gap-3 pointer-events-none z-10 w-40">
+                    <!-- Dynamic powerup badges will be injected here via powerups.js -->
+                </div>
+
+                <!-- Bottom Center: Shoot Button -->
+                <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-1 z-20">
+                    <button id="btn-hud-shoot" class="hidden pointer-events-auto bg-gradient-to-r from-red-500 to-orange-500 px-8 py-4 rounded-[2rem] border-b-4 border-red-800 border-t border-l border-r border-white/20 shadow-[0_0_15px_rgba(239,68,68,0.5)] transition-all transform hover:scale-105 active:scale-95 flex items-center gap-2">
+                        <span class="text-white font-black tracking-widest text-lg drop-shadow-md">SHOOT</span>
+                    </button>
+                    <!-- Ammo indicator -->
+                    <div id="hud-ammo" class="hidden text-red-100 bg-red-900/80 px-3 py-1 rounded-full backdrop-blur-sm border border-red-500/50 font-bold text-xs tracking-widest shadow-md">AMMO: 0</div>
+                </div>
+            </div>
+
+            <!-- Pause Screen -->
+            <div id="pause-screen"
+                class="ui-screen hidden absolute inset-0 flex flex-col items-center justify-center bg-black/70 backdrop-blur-md pointer-events-auto transition-all duration-300">
+                <h2
+                    class="text-4xl font-black text-white mb-10 tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                    PAUSED</h2>
+                <div class="flex flex-col gap-3 w-full max-w-[220px]">
+                    <button id="btn-resume"
+                        class="py-3 px-6 rounded-xl font-bold text-white bg-blue-500 hover:bg-blue-400 transition-all transform hover:scale-105 active:scale-95 shadow-lg tracking-widest text-lg">RESUME</button>
+                    <button id="btn-restart-pause"
+                        class="py-2.5 px-6 rounded-xl font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-all transform hover:scale-105 active:scale-95 tracking-wider">RESTART</button>
+                    <button id="btn-menu-pause"
+                        class="py-2.5 px-6 rounded-xl font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-all transform hover:scale-105 active:scale-95 tracking-wider">MAIN
+                        MENU</button>
+                </div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="gameover-screen"
+                class="ui-screen hidden absolute inset-0 flex flex-col items-center justify-center bg-black/80 backdrop-blur-lg pointer-events-auto transition-all duration-300">
+                <h2
+                    class="text-5xl font-black text-red-500 mb-6 drop-shadow-[0_0_20px_rgba(239,68,68,0.6)] tracking-tighter">
+                    CRASHED</h2>
+
+                <div
+                    class="bg-gray-800/80 border border-gray-600 rounded-2xl p-6 w-[80%] mb-8 shadow-2xl relative overflow-hidden">
+                    <!-- Subtle glass shine -->
+                    <div class="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none">
+                    </div>
+
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-gray-400 font-bold tracking-widest text-sm">SCORE</span>
+                        <span id="go-score" class="text-3xl font-black text-white">0</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-gray-400 font-bold tracking-widest text-sm">BEST</span>
+                        <span id="go-highscore" class="text-xl font-bold text-blue-400">0</span>
+                    </div>
+                    <div class="h-px w-full bg-gray-600 mb-4"></div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-yellow-500 font-bold tracking-widest text-sm">PAYOUT</span>
+                        <div class="flex items-center gap-1">
+                            <span class="text-sm">💎</span>
+                            <span id="go-coins" class="text-xl font-bold text-yellow-400">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3 w-[80%]">
+                    <button id="btn-restart-go"
+                        class="py-3 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-400 hover:to-orange-400 transition-all transform hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(239,68,68,0.5)] tracking-widest text-lg border border-white/10">PLAY
+                        AGAIN</button>
+                    <button id="btn-menu-go"
+                        class="py-2.5 px-6 rounded-xl font-bold text-white bg-transparent hover:bg-white/10 border border-white/20 transition-all transform hover:scale-105 active:scale-95 tracking-wider">MAIN
+                        MENU</button>
+                </div>
+            </div>
+
+            <!-- Skins Screen -->
+            <div id="skins-screen"
+                class="ui-screen hidden absolute inset-0 flex flex-col bg-slate-900/95 backdrop-blur-xl pointer-events-auto transition-transform duration-300 p-6 z-50">
+                <h2 class="text-3xl font-black text-white mb-6 tracking-widest text-center mt-4">COSMETICS</h2>
+
+                <div class="flex gap-1 mb-6 bg-black/50 p-1.5 rounded-xl w-full justify-between border border-white/5">
+                    <button
+                        class="cosmetic-tab active flex-1 py-2 rounded-lg text-sm font-bold text-white bg-blue-500 shadow-md transition-all"
+                        data-tab="birds">BIRDS</button>
+                    <button
+                        class="cosmetic-tab flex-1 py-2 rounded-lg text-sm font-bold text-gray-500 hover:text-white transition-all"
+                        data-tab="themes">THEMES</button>
+                    <button
+                        class="cosmetic-tab flex-1 py-2 rounded-lg text-sm font-bold text-gray-500 hover:text-white transition-all"
+                        data-tab="pipes">PIPES</button>
+                </div>
+
+                <div class="flex w-full justify-between items-center mb-4 px-1">
+                    <span class="text-gray-400 font-bold text-xs tracking-widest">WALLET</span>
+                    <span id="skins-wallet-display"
+                        class="text-yellow-400 font-black tracking-widest bg-black/40 px-3 py-1 rounded-full border border-yellow-400/20">💎
+                        0</span>
+                </div>
+
+                <!-- Scrollable grid area -->
+                <div id="skins-grid" class="w-full flex-1 overflow-y-auto grid grid-cols-2 gap-4 pb-4 pr-1">
+                    <!-- Cards injected via ui.js dynamically -->
+                </div>
+
+                <button id="btn-back-skins"
+                    class="mt-4 py-3 w-full rounded-xl font-bold text-white bg-gray-700 hover:bg-gray-600 transition-all active:scale-95 tracking-widest h-[50px] flex-shrink-0">BACK</button>
+            </div>
+
+            <!-- Settings Screen -->
+            <div id="settings-screen"
+                class="ui-screen hidden absolute inset-0 flex flex-col items-center bg-slate-900/95 backdrop-blur-xl pointer-events-auto transition-transform duration-300 p-6 z-50">
+                <h2 class="text-3xl font-black text-white mb-8 tracking-widest mt-4">SETTINGS</h2>
+
+                <div
+                    class="flex flex-col gap-6 w-full max-w-[320px] bg-black/50 p-6 rounded-2xl border border-white/10 shadow-xl">
+                    <div class="flex flex-col gap-3">
+                        <div class="flex justify-between items-center text-xs font-bold text-gray-300 tracking-widest">
+                            <span>JUMP THRUST</span>
+                            <span id="val-jump-power" class="text-blue-400 font-black">1.0x</span>
+                        </div>
+                        <input type="range" id="slider-jump-power" min="0.5" max="2.0" step="0.1" value="1.0"
+                            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                    </div>
+
+                    <div class="h-px w-full bg-white/10"></div>
+
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-gray-300 tracking-widest">SFX</span>
+                        <button id="btn-toggle-sound"
+                            class="bg-green-500 hover:bg-green-400 text-white text-xs font-bold px-5 py-2 rounded-lg w-20 transition-colors shadow-md">ON</button>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-gray-300 tracking-widest">MUSIC</span>
+                        <button id="btn-toggle-music"
+                            class="bg-green-500 hover:bg-green-400 text-white text-xs font-bold px-5 py-2 rounded-lg w-20 transition-colors shadow-md">ON</button>
+                    </div>
+                </div>
+
+                <div class="mt-auto mb-4 w-full max-w-[320px]">
+                    <button id="btn-back-settings"
+                        class="py-3 w-full rounded-xl font-bold text-white bg-gray-700 hover:bg-gray-600 transition-all active:scale-95 tracking-widest">BACK</button>
+                </div>
+            </div>
+
+            <!-- Leaderboard Screen Placeholder -->
+            <div id="leaderboard-screen"
+                class="ui-screen hidden absolute inset-0 flex flex-col items-center bg-slate-900/95 backdrop-blur-xl pointer-events-auto transition-transform duration-300 p-6 z-50">
+                <h2 class="text-3xl font-black text-white mb-2 tracking-widest text-center mt-4">HALL OF <br><span
+                        class="text-yellow-400">FAME</span></h2>
+                <p class="text-xs text-blue-300 mb-8 font-bold tracking-widest">LOCAL RECORDS</p>
+
+                <div
+                    class="bg-black/50 p-6 rounded-2xl border border-white/10 w-full max-w-[320px] flex-1 flex flex-col shadow-xl">
+                    <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-4">
+                        <span class="text-gray-400 text-xs font-bold tracking-widest">PLAYER</span>
+                        <span class="text-gray-400 text-xs font-bold tracking-widest">SCORE</span>
+                    </div>
+
+                    <!-- Placeholder rank 1 -->
+                    <div
+                        class="flex justify-between items-center bg-yellow-500/10 p-3 rounded-lg border border-yellow-500/20 mb-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl font-black text-yellow-500">1</span>
+                            <span class="text-white font-bold text-sm">YOU</span>
+                        </div>
+                        <span id="lb-local-best" class="text-xl font-black text-yellow-400">0</span>
+                    </div>
+
+                    <div class="mt-auto pt-6 text-center">
+                        <p class="text-gray-500 text-xs italic">Online global sync coming soon.</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 mb-4 w-full max-w-[320px]">
+                    <button id="btn-back-lb"
+                        class="py-3 w-full rounded-xl font-bold text-white bg-gray-700 hover:bg-gray-600 transition-all active:scale-95 tracking-widest">BACK</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- System Requirements Layer -->
+    <script src="physics.js"></script>
+    <script src="storage.js"></script>
+    <script src="settings.js"></script>
+    <script src="skins.js"></script>
+    <script src="audio.js"></script>
+    <script src="effects.js"></script>
+    <script src="shooting.js"></script>
+    <script src="collision.js"></script>
+    <script src="score.js"></script>
+    <script src="bird.js"></script>
+    <script src="coins.js"></script>
+    <script src="powerups.js"></script>
+    <script src="pipes.js"></script>
+    <script src="background.js"></script>
+    <script src="ui.js"></script>
+    <script src="main.js"></script>
+</body>
+
+</html>

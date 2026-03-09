@@ -1,0 +1,48 @@
+# HOW TO ADD CUSTOM ASSETS
+This folder structure is created for you to drop in your own image and audio files.
+The game currently uses HTML/Canvas drawing shapes, but is architected so that if you place images in these folders and update the code references, it will draw your images instead.
+
+## Folder Structure
+
+### 1. `assets/images/birds/`
+Place your bird sprites or skins here.
+Example: `sparrow.png`, `eagle.png`
+If you are using a 3-frame animation, you might place: `blue_bird_up.png`, `blue_bird_mid.png`, `blue_bird_down.png`.
+
+### 2. `assets/images/themes/`
+Place your parallax background layers here.
+Example: `bg_day.png`, `bg_night.png`
+
+### 3. `assets/images/pipes/`
+Place your obstacle images here.
+Example: `pipe_green_top.png`, `pipe_green_bottom.png`, `bush.png`, `tree_trunk.png`
+
+### 4. `assets/images/powerups/`
+Place the icons for the powerup drops here. Look at `powerups.js` where the emoji icons are rendered (`ctx.fillText(this.type.icon...)`) and replace that with an `image.onload` drawn to the canvas.
+Example: `icon_magnet.png`, `icon_shield.png`, `icon_multiplier.png`, `icon_ammo.png`
+
+### 5. `assets/images/ui/`
+Place HUD elements or buttons here.
+Example: `coin_icon.png`, `shoot_button.png`
+
+### 6. `assets/sounds/`
+Place your audio files here.
+Example: `jump.mp3`, `crash.mp3`, `coin.wav`, `bgm.mp3`
+
+---
+
+## How to use an image in the game
+
+Right now, the game draws shapes using `ctx.arc()` or `ctx.fillRect()`.
+To switch to an image, you would generally do this in the `draw(ctx)` methods of the game objects (like `bird.js` or `powerups.js`):
+
+```javascript
+// Example: Drawing an image instead of a shape
+const myImage = new Image();
+myImage.src = 'assets/images/powerups/icon_magnet.png';
+
+// Inside your draw(ctx) loop:
+ctx.drawImage(myImage, this.x - this.radius, this.y - this.radius, this.radius * 2, this.radius * 2);
+```
+
+When you have the image files ready, you can prompt me and I will update the rendering code in `bird.js`, `pipes.js` and `powerups.js` to point to these new files!
